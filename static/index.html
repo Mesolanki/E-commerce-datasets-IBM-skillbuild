@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillBuild Studio — AI &amp; ML Dataset Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/vendor/plotly.min.js"></script>
+</head>
+<body>
+  <!-- Drag-and-Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <svg class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <h3>Drop CSV file to import</h3>
+      <p>It will be saved to <code>datasets/</code> and ready for EDA &amp; ML immediately.</p>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title">SkillBuild Studio</div>
+          <div class="brand-sub">AI &amp; ML Workbench</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Active Dataset</div>
+        <div class="dataset-picker">
+          <select id="global-dataset-select" class="select select-sidebar" aria-label="Active dataset"></select>
+        </div>
+        <div id="sidebar-ds-stats" class="sidebar-ds-stats"></div>
+        <button id="btn-upload-trigger" class="btn btn-soft btn-sm btn-full">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload CSV Dataset
+        </button>
+        <input id="csv-upload-input" type="file" accept=".csv" hidden />
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <div class="sidebar-label nav-label">Workspace</div>
+        <button class="nav-item active" data-view="overview">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="explorer">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+          <span>Data Explorer</span>
+        </button>
+        <button class="nav-item" data-view="eda">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+          <span>Visual EDA</span>
+        </button>
+        <button class="nav-item" data-view="ml">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+          <span>ML Studio</span>
+          <span class="nav-pill">sklearn</span>
+        </button>
+        <button class="nav-item" data-view="insights">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
+          <span>AI Insights &amp; Q&amp;A</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-status">
+          <span class="status-dot"></span>
+          <span>Local Python Engine · Ready</span>
+        </div>
+        <button id="btn-theme-toggle" class="btn btn-ghost btn-sm btn-full">
+          <svg id="theme-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-mobile-menu" class="icon-btn mobile-only" aria-label="Toggle menu">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="breadcrumb">
+              <span>SkillBuild Studio</span>
+              <span class="sep">/</span>
+              <span id="breadcrumb-view" class="bc-current">Overview</span>
+            </div>
+            <h1 id="page-title" class="page-title">Overview</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="dataset-badge" class="pill pill-primary">Loading...</span>
+          <a id="btn-download-csv" class="btn btn-secondary btn-sm" href="#" download>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </a>
+        </div>
+      </header>
+
+      <main class="main">
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="view active">
+          <!-- Hero Banner -->
+          <div class="hero-card">
+            <div class="hero-content">
+              <span class="hero-eyebrow">IBM SkillBuild · Python AI/ML Lab</span>
+              <h2 class="hero-title">Turn your CSV datasets into insights &amp; trained ML models</h2>
+              <p class="hero-text">
+                Explore joined e-commerce data, build interactive Plotly visuals, train real <code>scikit-learn</code> pipelines, test live predictions, and copy standalone Python code — all 100% locally.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-white" id="hero-open-ml">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  Launch ML Studio
+                </button>
+                <button class="btn btn-glass" id="hero-open-eda">Open Visual EDA</button>
+                <button class="btn btn-glass" id="hero-open-ask">Ask Dataset</button>
+              </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="hero-mini-card">
+                <div class="hmc-label">Active Pipeline</div>
+                <div class="hmc-title">orders + customers + products</div>
+                <div class="hmc-bars">
+                  <span style="height:42%"></span>
+                  <span style="height:68%"></span>
+                  <span style="height:55%"></span>
+                  <span style="height:92%"></span>
+                  <span style="height:74%"></span>
+                  <span style="height:82%"></span>
+                  <span style="height:60%"></span>
+                </div>
+                <div class="hmc-foot">
+                  <span>8 engineered features</span>
+                  <span class="hmc-badge">Ready</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="kpi-grid" class="kpi-grid mt-20"></div>
+
+          <div id="overview-charts-wrap" class="hidden mt-24">
+            <div class="section-header">
+              <div>
+                <h2>E-Commerce Performance Snapshot</h2>
+                <p class="section-sub">Interactive metrics aggregated live from <code>merged_orders</code></p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="ov-goto-eda">Explore All Charts →</button>
+            </div>
+            <div class="charts-2col">
+              <div class="card chart-card">
+                <div class="card-title-row">
+                  <span class="card-title">Monthly Revenue &amp; Net Profit</span>
+                  <span class="pill pill-muted">Trend</span>
+                </div>
+                <div id="ov-chart-monthly" class="plot-box"></div>
+              </div>
+              <div class="card chart-card">
+                <div class="card-title-row">
+                  <span class="card-title">Revenue &amp; Profit by Category</span>
+                  <span class="pill pill-muted">Comparison</span>
+                </div>
+                <div id="ov-chart-category" class="plot-box"></div>
+              </div>
+              <div class="card chart-card">
+                <div class="card-title-row">
+                  <span class="card-title">Return Rate by Category</span>
+                  <span class="pill pill-muted">Risk</span>
+                </div>
+                <div id="ov-chart-returns" class="plot-box"></div>
+              </div>
+              <div class="card chart-card">
+                <div class="card-title-row">
+                  <span class="card-title">Revenue by UK Region</span>
+                  <span class="pill pill-muted">Geography</span>
+                </div>
+                <div id="ov-chart-region" class="plot-box"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header mt-28">
+            <div>
+              <h2>One-Click AI / ML Recipes</h2>
+              <p class="section-sub">Pre-configured pipelines with leakage guards and instant evaluation</p>
+            </div>
+          </div>
+          <div id="presets-grid" class="cards-grid presets-grid"></div>
+
+          <div class="section-header mt-28">
+            <div>
+              <h2>Your Datasets</h2>
+              <p class="section-sub">Auto-discovered from <code>datasets/</code> · Drag &amp; drop any CSV file anywhere on the page to add it</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="ov-upload-btn">+ Add CSV File</button>
+          </div>
+          <div id="datasets-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- VIEW: DATA EXPLORER -->
+        <section id="view-explorer" class="view">
+          <div id="explorer-stats" class="kpi-grid kpi-compact"></div>
+
+          <div class="card card-flush">
+            <div class="explorer-toolbar">
+              <div class="toolbar-left">
+                <div class="search-box">
+                  <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input id="explorer-search" class="input search-input" type="search" placeholder="Search all columns... (press /)" />
+                </div>
+                <select id="explorer-page-size" class="select select-sm" aria-label="Rows per page">
+                  <option value="15">15 rows</option>
+                  <option value="25" selected>25 rows</option>
+                  <option value="50">50 rows</option>
+                  <option value="100">100 rows</option>
+                </select>
+              </div>
+              <div class="toolbar-right">
+                <div class="seg-control" id="explorer-col-mode" role="group" aria-label="Column view">
+                  <button type="button" class="seg-btn active" data-cmode="compact">Fit Screen</button>
+                  <button type="button" class="seg-btn" data-cmode="all">All Cols</button>
+                </div>
+                <button id="btn-toggle-profile" class="btn btn-secondary btn-sm">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  Column Profile
+                </button>
+                <a id="btn-export-clean" class="btn btn-primary btn-sm" href="#" download>
+                  Clean CSV
+                </a>
+              </div>
+            </div>
+
+            <div id="column-profile-panel" class="profile-drawer hidden"></div>
+
+            <div class="table-wrap table-flush">
+              <table id="explorer-table" class="data-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div class="pagination">
+              <span id="explorer-page-info" class="muted"></span>
+              <div class="pagination-btns">
+                <button id="btn-prev-page" class="btn btn-secondary btn-sm">← Previous</button>
+                <button id="btn-next-page" class="btn btn-secondary btn-sm">Next →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: VISUAL EDA -->
+        <section id="view-eda" class="view">
+          <div class="card">
+            <div class="card-title-row mb-12">
+              <span class="card-title">Chart Builder</span>
+              <span class="muted">Select a visualization type and configure axes</span>
+            </div>
+
+            <!-- Icon Card Picker -->
+            <div class="chart-type-grid" id="eda-type-cards" role="radiogroup" aria-label="Chart type">
+              <button type="button" class="ctype-card active" data-ctype="bar">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
+                <span>Bar</span>
+              </button>
+              <button type="button" class="ctype-card" data-ctype="histogram">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8"/><rect x="8" y="6" width="4" height="14"/><rect x="13" y="9" width="4" height="11"/><rect x="18" y="15" width="3" height="5"/></svg>
+                <span>Histogram</span>
+              </button>
+              <button type="button" class="ctype-card" data-ctype="scatter">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="14" r="1.5"/><circle cx="11" cy="9" r="1.5"/><circle cx="16" cy="12" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="8" cy="18" r="1.5"/></svg>
+                <span>Scatter</span>
+              </button>
+              <button type="button" class="ctype-card" data-ctype="box">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="10" height="10" rx="1"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span>Box Plot</span>
+              </button>
+              <button type="button" class="ctype-card" data-ctype="timeseries">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/></svg>
+                <span>Time Series</span>
+              </button>
+              <button type="button" class="ctype-card" data-ctype="correlation">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6"/><rect x="9" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/><rect x="15" y="9" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="9" y="15" width="6" height="6"/><rect x="15" y="15" width="6" height="6"/></svg>
+                <span>Heatmap</span>
+              </button>
+            </div>
+            <select id="eda-type" class="hidden" aria-hidden="true">
+              <option value="histogram">histogram</option>
+              <option value="bar" selected>bar</option>
+              <option value="scatter">scatter</option>
+              <option value="box">box</option>
+              <option value="timeseries">timeseries</option>
+              <option value="correlation">correlation</option>
+            </select>
+
+            <div class="eda-controls mt-16">
+              <div class="field" id="eda-x-wrap">
+                <label for="eda-x">X Axis / Column</label>
+                <select id="eda-x" class="select"></select>
+              </div>
+              <div class="field" id="eda-y-wrap">
+                <label for="eda-y">Y Axis (Numeric)</label>
+                <select id="eda-y" class="select"></select>
+              </div>
+              <div class="field" id="eda-color-wrap">
+                <label for="eda-color">Color Group</label>
+                <select id="eda-color" class="select"></select>
+              </div>
+              <div class="field" id="eda-agg-wrap">
+                <label for="eda-agg">Aggregation</label>
+                <select id="eda-agg" class="select">
+                  <option value="sum">Sum</option>
+                  <option value="mean">Average (Mean)</option>
+                  <option value="count">Count</option>
+                </select>
+              </div>
+              <div class="field field-btn">
+                <button id="btn-render-chart" class="btn btn-primary">Update Chart</button>
+              </div>
+            </div>
+
+            <div class="chips-row">
+              <span class="chips-label">Quick views:</span>
+              <div class="quick-chips" id="eda-quick-chips"></div>
+            </div>
+          </div>
+
+          <div class="card chart-card mt-16">
+            <div class="card-title-row">
+              <span class="card-title" id="eda-chart-title">Interactive Chart</span>
+              <span class="pill pill-primary" id="eda-chart-ds-pill">merged_orders</span>
+            </div>
+            <div id="eda-plot" class="plot-box plot-box-tall"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: ML STUDIO -->
+        <section id="view-ml" class="view">
+          <!-- Always-accessible Quick Recipes Bar -->
+          <div class="card recipe-bar mb-16">
+            <div class="recipe-bar-label">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>Quick Recipes</span>
+            </div>
+            <div id="ml-top-recipes" class="recipe-pills"></div>
+          </div>
+
+          <div class="ml-layout">
+            <!-- Config Panel -->
+            <div class="card ml-config">
+              <div class="step-block">
+                <div class="step-head"><span class="step-num">1</span> Task &amp; Algorithm</div>
+                <div class="field">
+                  <label>Problem Type</label>
+                  <div class="seg-control seg-full" id="ml-task-tabs" role="radiogroup" aria-label="ML Task">
+                    <button type="button" class="seg-btn active" data-task="classification">Classify</button>
+                    <button type="button" class="seg-btn" data-task="regression">Regress</button>
+                    <button type="button" class="seg-btn" data-task="clustering">Cluster</button>
+                  </div>
+                  <select id="ml-task" class="hidden" aria-hidden="true">
+                    <option value="classification" selected>Classification</option>
+                    <option value="regression">Regression</option>
+                    <option value="clustering">Clustering</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ml-algorithm">Algorithm</label>
+                  <select id="ml-algorithm" class="select"></select>
+                </div>
+              </div>
+
+              <div class="step-block">
+                <div class="step-head"><span class="step-num">2</span> Target &amp; Features</div>
+                <div class="field" id="ml-target-wrap">
+                  <label for="ml-target">Target Column (Predict)</label>
+                  <select id="ml-target" class="select"></select>
+                </div>
+                <div class="field hidden" id="ml-clusters-wrap">
+                  <label for="ml-clusters">Clusters (k): <strong id="ml-clusters-val">4</strong></label>
+                  <input id="ml-clusters" type="range" min="2" max="10" value="4" class="range" />
+                </div>
+                <div class="field">
+                  <div class="label-row">
+                    <label>Input Features (<span id="ml-feat-count">0</span>)</label>
+                    <div class="mini-links">
+                      <button type="button" id="btn-feat-auto" class="link-btn">Auto</button>
+                      <button type="button" id="btn-feat-none" class="link-btn">Clear</button>
+                    </div>
+                  </div>
+                  <input id="ml-feat-filter" class="input input-sm mb-6" type="search" placeholder="Filter columns..." />
+                  <div id="ml-features-list" class="feature-checklist"></div>
+                </div>
+              </div>
+
+              <div class="step-block">
+                <div class="step-head"><span class="step-num">3</span> Preprocessing</div>
+                <div class="form-row-2">
+                  <div class="field" id="ml-split-wrap">
+                    <label for="ml-test-size">Test Split</label>
+                    <select id="ml-test-size" class="select">
+                      <option value="0.15">15%</option>
+                      <option value="0.2" selected>20%</option>
+                      <option value="0.25">25%</option>
+                      <option value="0.3">30%</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="ml-impute">Imputation</label>
+                    <select id="ml-impute" class="select">
+                      <option value="median" selected>Median</option>
+                      <option value="mean">Mean</option>
+                      <option value="most_frequent">Mode</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="switch-row">
+                  <input id="ml-scale" type="checkbox" checked />
+                  <span>Scale numerics (<code>StandardScaler</code>)</span>
+                </label>
+              </div>
+
+              <button id="btn-train-model" class="btn btn-primary btn-lg btn-full mt-12">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Train &amp; Evaluate</span>
+              </button>
+            </div>
+
+            <!-- Results Area -->
+            <div class="ml-results">
+              <div id="ml-loading" class="card loading-card hidden">
+                <div class="spinner"></div>
+                <h3>Training scikit-learn pipeline…</h3>
+                <p class="muted">Fitting preprocessor, evaluating metrics, and generating Python code.</p>
+              </div>
+
+              <div id="ml-empty-state" class="card empty-state">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+                </div>
+                <h3>Ready to build your AI / ML model</h3>
+                <p class="muted max-w-sm">Pick a task, target, and features on the left — or launch one of the curated recipes below to train and inspect results instantly.</p>
+                <div id="ml-inline-presets" class="preset-buttons"></div>
+              </div>
+
+              <div id="ml-results-body" class="hidden">
+                <!-- Result Summary Header -->
+                <div class="card result-banner">
+                  <div class="results-header">
+                    <div class="results-title-group">
+                      <span class="pill pill-teal" id="ml-result-badge">TRAINED</span>
+                      <h3 id="ml-result-title">Model Results</h3>
+                      <p id="ml-result-meta" class="muted"></p>
+                    </div>
+                  </div>
+                  <div id="ml-metrics-grid" class="metrics-strip mt-14"></div>
+
+                  <!-- Clean Sub-Tab Navigation -->
+                  <div class="subtabs mt-16" id="ml-result-tabs" role="tablist">
+                    <button type="button" class="subtab active" data-mltab="charts">Charts &amp; Diagnostics</button>
+                    <button type="button" class="subtab" data-mltab="predict" id="mltab-btn-predict">Live Predictor</button>
+                    <button type="button" class="subtab" data-mltab="table" id="mltab-btn-table">Report Table</button>
+                    <button type="button" class="subtab" data-mltab="code">Python Code</button>
+                  </div>
+                </div>
+
+                <!-- Tab 1: Charts -->
+                <div id="ml-panel-charts" class="ml-tab-panel active mt-16">
+                  <div class="charts-2col" id="ml-charts-grid"></div>
+                </div>
+
+                <!-- Tab 2: Live Predictor -->
+                <div id="ml-panel-predict" class="ml-tab-panel mt-16 hidden">
+                  <div id="ml-predict-card" class="card">
+                    <div class="card-title-row">
+                      <div>
+                        <span class="card-title">Live Prediction Tester</span>
+                        <p class="section-sub">Adjust feature values and run real-time inference using the trained pipeline</p>
+                      </div>
+                    </div>
+                    <form id="ml-predict-form" class="predict-grid mt-12"></form>
+                    <div class="predict-footer">
+                      <button type="submit" form="ml-predict-form" class="btn btn-primary">Run Prediction</button>
+                      <div id="ml-predict-output" class="predict-output"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tab 3: Table -->
+                <div id="ml-panel-table" class="ml-tab-panel mt-16 hidden">
+                  <div id="ml-table-card" class="card card-flush">
+                    <div class="card-pad-head">
+                      <span class="card-title" id="ml-table-title">Details</span>
+                    </div>
+                    <div class="table-wrap table-flush">
+                      <table id="ml-detail-table" class="data-table table-wrap-cells">
+                        <thead></thead>
+                        <tbody></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tab 4: Python Code -->
+                <div id="ml-panel-code" class="ml-tab-panel mt-16 hidden">
+                  <div class="card code-card">
+                    <div class="code-card-head">
+                      <div class="code-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                      <span class="code-filename">pipeline.py · pandas + scikit-learn</span>
+                      <button id="btn-copy-code" class="btn btn-code-copy btn-sm">Copy Code</button>
+                    </div>
+                    <pre class="code-block"><code id="ml-python-code"></code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: AI INSIGHTS & Q&A -->
+        <section id="view-insights" class="view">
+          <div class="card ask-card">
+            <div class="card-title-row">
+              <div>
+                <span class="card-title">Ask Your Dataset</span>
+                <p class="section-sub">Grounded answers computed live with <code>pandas</code> from your CSV files — zero API keys required</p>
+              </div>
+              <button id="btn-clear-chat" class="btn btn-ghost btn-sm hidden">Clear History</button>
+            </div>
+
+            <div class="quick-chips mt-12" id="ask-chips">
+              <button type="button" class="chip" data-q="Top categories by revenue">Top categories</button>
+              <button type="button" class="chip" data-q="Return rate by category">Returns by category</button>
+              <button type="button" class="chip" data-q="Return rate by region">Returns by region</button>
+              <button type="button" class="chip" data-q="Compare Prime vs non-Prime">Prime vs non-Prime</button>
+              <button type="button" class="chip" data-q="Top 10 products by revenue">Top 10 products</button>
+              <button type="button" class="chip" data-q="Monthly revenue trend">Monthly trend</button>
+              <button type="button" class="chip" data-q="Strongest correlations">Correlations</button>
+              <button type="button" class="chip" data-q="Show missing values">Missing values</button>
+            </div>
+
+            <form id="ask-form" class="ask-bar mt-14">
+              <input id="ask-input" class="input ask-input" type="text" placeholder="Ask something like: 'Compare Prime vs non-Prime' or 'Return rate by region'..." />
+              <button type="submit" class="btn btn-primary">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Analyze
+              </button>
+            </form>
+
+            <div id="ask-thread" class="ask-thread"></div>
+          </div>
+
+          <div class="section-header mt-28">
+            <div>
+              <h2>Automated Dataset Insights</h2>
+              <p class="section-sub">Key signals extracted automatically from the active dataset</p>
+            </div>
+          </div>
+          <div id="insights-grid" class="cards-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

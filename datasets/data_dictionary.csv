@@ -1,0 +1,32 @@
+file_name,column_name,data_type,description
+products.csv,product_id,String (PK),Unique ASIN-style product ID (AMZ-1001 to AMZ-6002)
+products.csv,product_name,String,Product title
+products.csv,category,String,"Top-level marketplace department (Electronics, Home & Kitchen, Books, etc.)"
+products.csv,sub_category,String,Product sub-category
+products.csv,brand,String,Brand name
+products.csv,unit_cost_gbp,Float,Wholesale/fulfillment unit cost in GBP
+products.csv,list_price_gbp,Float,Standard retail listing price in GBP
+products.csv,avg_rating,Float (1-5),Historical marketplace star rating
+products.csv,review_count,Integer,Total historical customer reviews
+customers.csv,customer_id,String (PK),Unique customer ID (C-0001 to C-0800)
+customers.csv,customer_name,String,Customer full name
+customers.csv,region,String,UK geographic region
+customers.csv,is_prime_member,String (Yes/No),Prime subscription status (receives free fast shipping)
+customers.csv,account_created_date,Date (YYYY-MM-DD),Date customer registered account
+orders.csv,order_item_id,String (PK),Unique line-item ID
+orders.csv,order_id,String,Order/basket ID (shared across items bought in the same checkout)
+orders.csv,order_date,Date (YYYY-MM-DD),"Purchase date (Jan 2026 – Oct 2026, including July Prime Day event)"
+orders.csv,customer_id,String (FK),Links to customers.csv
+orders.csv,product_id,String (FK),Links to products.csv
+orders.csv,quantity,Integer,Units ordered
+orders.csv,unit_list_price_gbp,Float,Original listing price per unit
+orders.csv,discount_pct,Integer,Percentage discount applied (0-30%)
+orders.csv,unit_selling_price_gbp,Float,Final price paid per unit after discount
+orders.csv,shipping_mode,String,"Delivery tier (Same-Day, Next-Day Prime, Standard Delivery, etc.)"
+orders.csv,shipping_fee_gbp,Float,Shipping charge paid by customer (0.00 for Prime members)
+orders.csv,payment_method,String,Checkout payment method
+orders.csv,order_status,String,"Delivered, Returned (~8%), or Cancelled (~2%)"
+orders.csv,total_revenue_gbp,Float,Line-item gross revenue including shipping fee
+orders.csv,total_cost_gbp,Float,Line-item product COGS
+orders.csv,net_profit_gbp,Float,Estimated net profit after COGS and fulfillment overhead
+orders.csv,customer_rating,Integer (1-5),Post-delivery review score left by customer (Null if no review submitted)
